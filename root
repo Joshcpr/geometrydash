@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Geometry Dash Clone</title>
+<style>
+body { font-family: Arial; text-align: center; background: #87ceeb; }
+h1 { margin-top: 20px; }
+canvas { display: block; margin: 20px auto; border: 2px solid #333; background: #add8e6; }
+button { padding: 10px 20px; margin: 10px; cursor: pointer; font-size: 16px; }
+#score { font-size: 20px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>📐 Geometry Dash Clone</h1>
+<canvas id="gameCanvas" width="600" height="300"></canvas>
+<div id="score">Score: 0</div>
+<button onclick="resetGame()">Restart Game</button>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = {x:50, y:250, w:20, h:20, vy:0, onGround:true};
+let obstacles = [];
+let frame = 0;
+let score = 0;
+
+document.addEventListener("keydown", e => {
+    if(e.code==="Space" && player.onGround){
+        player.vy = -10;
+        player.onGround = false;
+    }
+});
+
+function resetGame(){
+    player.y = 250; player.vy = 0; player.onGround = true;
+    obstacles = [];
+    frame = 0;
+    score = 0;
+    document.getElementById("score").textContent = "Score: "+score;
+}
+
+function spawnObstacle(){
+    obstacles.push({x:canvas.width, y:250, w:20, h:20});
+}
+
+function update(){
+    frame++;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // gravity
+    player.vy += 0.5;
+    player.y += player.vy;
+    if(player.y >= 250){ player.y = 250; player.vy = 0; player.onGround = true; }
+
+    // draw player
+    ctx.fillStyle = "red";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+
+    // spawn obstacles
+    if(frame % 80 === 0) spawnObstacle();
+
+    // move obstacles
+    obstacles.forEach(o => o.x -= 6);
+
+    // draw obstacles
+    ctx.fillStyle = "black";
+    obstacles.forEach(o => ctx.fillRect(o.x, o.y, o.w, o.h));
+
+    // collision
+    obstacles.forEach(o => {
+        if(player.x < o.x+o.w && player.x+player.w > o.x && player.y < o.y+o.h && player.y+player.h > o.y){
+            alert("Game Over! Score: "+score);
+            resetGame();
+        }
+    });
+
+    // remove off-screen obstacles
+    obstacles = obstacles.filter(o => o.x + o.w > 0);
+
+    // update score
+    score = Math.floor(frame/10);
+    document.getElementById("score").textContent = "Score: "+score;
+
+    requestAnimationFrame(update);
+}
+
+resetGame();
+update();
+</script>
+
+</body>
+</html>
